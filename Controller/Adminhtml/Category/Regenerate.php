@@ -4,19 +4,14 @@ declare(strict_types=1);
 
 namespace MageSuite\UrlRegeneration\Controller\Adminhtml\Category;
 
-class Regenerate extends \Magento\Backend\App\Action
+class Regenerate extends \Magento\Backend\App\Action implements \Magento\Framework\App\Action\HttpPostActionInterface
 {
-    protected \Magento\Catalog\Api\CategoryRepositoryInterface $categoryRepository;
-    protected \MageSuite\UrlRegeneration\Service\Category\UrlGenerator $categoryUrlGenerator;
+    public const ADMIN_RESOURCE = 'Magento_Catalog::categories';
 
     public function __construct(
         \Magento\Backend\App\Action\Context $context,
-        \Magento\Catalog\Api\CategoryRepositoryInterface $categoryRepository,
-        \MageSuite\UrlRegeneration\Service\Category\UrlGenerator $categoryUrlGenerator
+        protected \MageSuite\UrlRegeneration\Service\Category\UrlGenerator $categoryUrlGenerator
     ) {
-        $this->categoryUrlGenerator = $categoryUrlGenerator;
-        $this->categoryRepository = $categoryRepository;
-
         parent::__construct($context);
     }
 
@@ -24,7 +19,7 @@ class Regenerate extends \Magento\Backend\App\Action
     {
         $categoryId = (int)$this->_request->getParam('category_id');
         $withSubcategories = (bool)$this->_request->getParam('with_subcategories');
-        $storeId = $this->_request->getParam('store_id');
+        $storeId = (int)$this->_request->getParam('store_id');
         $selectedStores = $storeId ? [$storeId] : null;
 
         try {
